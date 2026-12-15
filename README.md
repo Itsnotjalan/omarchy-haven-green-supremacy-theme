@@ -11,7 +11,7 @@ A dark phosphor-green theme for [Omarchy](https://omarchy.org), with an animated
 ## Install
 
 ```bash
-omarchy theme install <URL of this repository>
+omarchy theme install https://github.com/Itsnotjalan/omarchy-haven-green-supremacy-theme
 ```
 
 ## Backgrounds
