@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/logo.png" width="220" alt="HavenGreenSupremacy logo: the winged ASCII figure glowing on a glass app tile">
+
 # HavenGreenSupremacy
 
 **A dark phosphor-green theme for [Omarchy](https://omarchy.org), with an animated ASCII wallpaper.**
@@ -176,7 +178,7 @@ Remove the parts **before** the theme, because the installer is inside its folde
 
 ## Credits
 
-- The ASCII picture comes from [Wallhaven](https://wallhaven.cc/w/og7vpm), uploaded by VizAllAround and tagged *Lords of the Fallen*. The original artist is not named there. The animation is derived from it. All rights to the picture stay with their owners; if it is yours and you want it credited or removed, please open an issue.
+- The ASCII picture comes from [Wallhaven](https://wallhaven.cc/w/og7vpm), uploaded by VizAllAround and tagged *Lords of the Fallen*. The original artist is not named there. The animation and the logo are derived from it. All rights to the picture stay with their owners; if it is yours and you want it credited or removed, please open an issue.
 - The lock screen is built from [Omarchy](https://github.com/omacom/omarchy)'s own, under the MIT License.
 - App names and logos belong to their owners. This project is not affiliated with any of them.
 - The palette was started with Aether. The animation, plugins, icons and scripts were made with Claude Code.
