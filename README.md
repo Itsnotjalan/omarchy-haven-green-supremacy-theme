@@ -1,12 +1,12 @@
+<div align="center">
+
 # HavenGreenSupremacy
 
-A dark phosphor-green theme for [Omarchy](https://omarchy.org), with an animated ASCII wallpaper.
+**A dark phosphor-green theme for [Omarchy](https://omarchy.org), with an animated ASCII wallpaper.**
 
-![Preview](preview.png)
+![The wallpaper intro: a circle of light types out a winged figure in ASCII](assets/intro.gif)
 
-- **Intro:** a spark lights up, then a rising circle of light types the picture out, character by character.
-- **Loop:** the light keeps breathing through the characters in a seamless 12-second loop.
-- **Palette:** near-black greens, a luminous green accent (`#6fd863`), and a red-orange that keeps errors visible.
+</div>
 
 ## Install
 
@@ -14,12 +14,31 @@ A dark phosphor-green theme for [Omarchy](https://omarchy.org), with an animated
 omarchy theme install https://github.com/Itsnotjalan/omarchy-haven-green-supremacy-theme
 ```
 
+## Screenshots
+
+![Desktop with the bar and the dock](preview.png)
+
+![Terminals and btop in the theme's colors](assets/windows.jpg)
+
+<sub>The dock's app icons are a personal setup and are not part of the theme.</sub>
+
+## What you get
+
+- **An intro.** A spark lights up, then a rising circle of light types the picture out, character by character.
+- **A living wallpaper.** Light keeps travelling through the characters in a seamless 12-second loop.
+- **A calm left side.** The picture stays dark there, so your windows remain readable.
+- **Colors everywhere.** Omarchy applies the palette to the terminal, btop, Neovim, window borders, the bar and more.
+
+## Palette
+
+![Color palette](assets/palette.svg)
+
 ## Backgrounds
 
-| File | What it is |
+| Background | What it is |
 |---|---|
-| `1-lueur-divine` | Animated: still, intro and loop (1920x1080) |
-| `2-ascii` | The original still picture (2560x1440) |
+| `1-lueur-divine` | Animated, with intro and loop (1920x1080) |
+| `2-ascii` | The original still picture (2560x1440), lighter on the battery |
 
 Switch between them with `omarchy theme bg next`.
 
