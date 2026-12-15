@@ -1,0 +1,284 @@
+--- a/LockView.qml
++++ b/LockView.qml
+@@ -19,6 +19,11 @@
+   property int failedAttempts: 0
+   property bool inputEnabled: true
+   property bool loadBackground: true
++  // Off while the lock has the displays dark.
++  property bool animate: true
++  // While the screensaver plays over the lock: nothing shows behind it, and the
++  // key that dismisses it isn't typed into the password.
++  property bool covered: false
+   property string passwordText: ""
+   property bool syncingPasswordText: false
+   property bool viewReady: false
+@@ -124,7 +129,9 @@
+       id: wallpaper
+       objectName: "lockWallpaper"
+       anchors.fill: parent
+-      path: root.loadBackground ? (root.video ? root.videoPosterPath : root.backgroundPath) : ""
++      // Only a fallback: the storm below covers it unless it fails to load.
++      visible: storm.status === Loader.Error
++      path: root.loadBackground && visible ? (root.video ? root.videoPosterPath : root.backgroundPath) : ""
+       version: root.backgroundVersion
+       versionPrefix: root.backgroundVersionPrefix
+       // Decode only once sized, at the lock's own size: an unsized first
+@@ -140,6 +147,7 @@
+ 
+     MultiEffect {
+       anchors.fill: wallpaper
++      visible: wallpaper.visible
+       source: wallpaper
+       autoPaddingEnabled: false
+       blurEnabled: root.loadBackground && wallpaper.ready
+@@ -149,18 +157,48 @@
+       contrast: -0.08
+     }
+ 
++    // In a Loader, so that a broken storm can never take the password field down
++    // with it.
++    Loader {
++      id: storm
++      anchors.fill: parent
++      active: root.loadBackground
++      source: Qt.resolvedUrl("Storm.qml")
++    }
++    Binding { target: storm.item; when: storm.item !== null; property: "color"; value: Commons.Color.accent }
++    Binding { target: storm.item; when: storm.item !== null; property: "foreground"; value: Commons.Color.foreground }
++    Binding { target: storm.item; when: storm.item !== null; property: "running"; value: root.animate && !Style.reduceMotion }
++    Binding {
++      target: storm.item
++      when: storm.item !== null
++      property: "shelf"
++      value: Qt.rect(inputField.x, inputField.y, inputField.width, inputField.height)
++    }
++
+     MouseArea {
+       anchors.fill: parent
+       hoverEnabled: true
++      enabled: !root.covered
+       onClicked: { root.wakeRequested(); root.forcePasswordFocus() }
+-      onPositionChanged: root.wakeRequested()
++      // Something closing over the pointer reports its position without it having
++      // moved, which would light the screen again just as it goes dark.
++      property point lastPosition: Qt.point(-1, -1)
++      onEnabledChanged: lastPosition = Qt.point(-1, -1)
++      onPositionChanged: function(mouse) {
++        var known = lastPosition.x >= 0
++        var moved = mouse.x !== lastPosition.x || mouse.y !== lastPosition.y
++        lastPosition = Qt.point(mouse.x, mouse.y)
++        if (known && moved) root.wakeRequested()
++      }
+     }
+ 
+     BorderSurface {
+       id: inputField
+       width: root.fieldWidth
+       height: root.fieldHeight
+-      anchors.centerIn: parent
++      anchors.horizontalCenter: parent.horizontalCenter
++      // Under the wordmark, as on the boot screen.
++      y: Math.round(parent.height / 2 + 95 + 40)
+       color: Commons.Color.lock.background
+       borderSpec: root.inputBorderSpec
+       radius: Style.cornerRadius
+@@ -227,6 +265,10 @@
+         }
+ 
+         Keys.onPressed: function(event) {
++          if (root.covered) {
++            event.accepted = true
++            return
++          }
+           root.wakeRequested()
+           if (event.isAutoRepeat && root.dropsAutoRepeat(event.key)) {
+             event.accepted = true
+@@ -292,5 +334,11 @@
+       font.italic: true
+       horizontalAlignment: Text.AlignHCenter
+     }
++
++    Rectangle {
++      anchors.fill: parent
++      visible: root.covered
++      color: "black"
++    }
+   }
+ }
+--- a/Service.qml
++++ b/Service.qml
+@@ -47,6 +47,8 @@
+   // Outputs the lock last saw, so only a display arriving counts as a wake.
+   property int knownScreenCount: 0
+   property bool previewVisible: false
++  // The screensaver playing over the lock, after locking from inactivity.
++  property bool saverActive: false
+   property string enteredPassword: ""
+   property string pendingPassword: ""
+   property string failureMessage: ""
+@@ -229,8 +231,9 @@
+     }
+ 
+     resetAuthenticationState()
++    saverActive = saverIdleMonitor.isIdle
+     lockRequested = true
+-    armBlankTimer()
++    armBlankTimer(saverActive ? idleBlankTimer.saverMs : 0)
+     logEvent("lock-requested")
+     queueSessionLock()
+ 
+@@ -245,6 +248,7 @@
+   function finishUnlock() {
+     if (!root.currentlyLocked()) return
+ 
++    stopSaver()
+     lockRequested = false
+     pendingSessionLock = false
+     sessionLockStabilizeTimer.stop()
+@@ -370,7 +374,31 @@
+     armFingerprintRetry(FingerprintModel.MATCH_RETRY_MS)
+   }
+ 
++  function startSaver() {
++    if (!saverActive || !lockRequested || !sessionLock.secure) return
++    logEvent("saver-start")
++    saverProcess.running = true
++    saverGraceTimer.restart()
++  }
++
++  function stopSaver() {
++    saverStartTimer.stop()
++    saverGraceTimer.stop()
++    if (saverProcess.running) saverProcess.running = false
++    saverActive = false
++  }
++
++  // The user is back: show the lock, on its usual countdown rather than what is
++  // left of the screensaver's.
++  function dismissSaver(reason) {
++    if (!saverActive || saverDismissTimer.running) return
++    logEvent("saver-dismissed: " + reason)
++    saverDismissTimer.restart()
++    if (saverProcess.running) saverProcess.running = false
++  }
++
+   function runBlank() {
++    stopSaver()
+     pauseFingerprint()
+     if (!blankProcess.running) blankProcess.running = true
+   }
+@@ -501,6 +529,7 @@
+         sessionLockStabilizeTimer.stop()
+         pendingSessionLockTimer.stop()
+         root.startFingerprint()
++        if (root.saverActive) saverStartTimer.restart()
+       }
+     }
+ 
+@@ -514,6 +543,7 @@
+       }
+ 
+       if (!locked && root.lockRequested) {
++        root.stopSaver()
+         root.lockRequested = false
+         root.pendingSessionLock = false
+         sessionLockStabilizeTimer.stop()
+@@ -547,6 +577,8 @@
+         failedAttempts: root.failedAttempts
+         inputEnabled: root.lockRequested
+         loadBackground: root.locked
++        animate: !root.fingerprintPaused && !root.saverActive
++        covered: root.saverActive
+         passwordText: root.enteredPassword
+         onPasswordTextEdited: function(password) { root.enteredPassword = password }
+         onSubmitPassword: function(password) { root.submitPassword(password) }
+@@ -853,7 +885,11 @@
+ 
+   Timer {
+     id: idleBlankTimer
+-    readonly property int idleMs: 5000
++    // Two rounds of the storm, rather than the packaged 5 seconds.
++    readonly property int idleMs: 65000
++    // With the screensaver up: 6 minutes after the last input, when locking at
++    // the 2.5 minutes set in shell.json.
++    readonly property int saverMs: 210000
+     // A resume reaches this as soon as the kernel thaws, seconds before the
+     // panel lights (on NVIDIA it waits out a VT switch and a modeset), so the
+     // idle run-up blanked the lock just as it appeared.
+@@ -890,6 +926,76 @@
+     }
+   }
+ 
++  // Tells a lock from inactivity, which gets the screensaver, from one asked for.
++  IdleMonitor {
++    id: saverIdleMonitor
++    enabled: !root.lockRequested
++    timeout: 60
++    respectInhibitors: true
++  }
++
++  // omarchy-system-lock closes any running screensaver just after locking, so
++  // leave it time to finish first.
++  Timer {
++    id: saverStartTimer
++    interval: 1500
++    repeat: false
++    onTriggered: root.startSaver()
++  }
++
++  // Opening the screensaver can itself count as activity, so the grace timer
++  // ignores the first moments.
++  IdleMonitor {
++    id: saverUserMonitor
++    enabled: root.saverActive
++    timeout: 1
++    respectInhibitors: false
++    onIsIdleChanged: {
++      if (!isIdle && saverProcess.running && !saverGraceTimer.running) root.dismissSaver("activity")
++    }
++  }
++
++  Timer {
++    id: saverGraceTimer
++    interval: 2500
++    repeat: false
++    onTriggered: if (!saverUserMonitor.isIdle) root.dismissSaver("already-active")
++  }
++
++  // Outlasts the input that dismissed the screensaver, so that key is dropped.
++  Timer {
++    id: saverDismissTimer
++    interval: 200
++    repeat: false
++    onTriggered: {
++      // Still there: never let a hung screensaver hide the password field.
++      if (saverSeen.alive) saverProcess.signal(9)
++      root.stopSaver()
++      if (!root.lockRequested) return
++      idleBlankTimer.stop()
++      root.runWake()
++    }
++  }
++
++  Process {
++    id: saverProcess
++    // "force" because it otherwise refuses to run on a locked session; the
++    // user's own off switch still counts.
++    command: ["bash", "-c", "omarchy-toggle-enabled screensaver-off || exec setpriv --pdeathsig TERM omarchy-launch-screensaver force"]
++    // setpriv closes it if the shell dies, so it can't stay over the next lock.
++    // Closed, switched off or crashed: the lock is underneath either way.
++    onStarted: saverSeen.alive = true
++    onExited: {
++      saverSeen.alive = false
++      root.dismissSaver("exited")
++    }
++  }
++
++  QtObject {
++    id: saverSeen
++    property bool alive: false
++  }
++
+   Timer {
+     id: sessionLockStabilizeTimer
+     interval: 500

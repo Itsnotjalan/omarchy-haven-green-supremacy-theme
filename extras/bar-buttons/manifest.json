@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "itsnotjalan.system-stats",
+  "name": "System stats",
+  "version": "1.0.0",
+  "author": "Itsnotjalan",
+  "description": "CPU, GPU, memory, disk and Wi-Fi in the bar",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "System stats",
+    "description": "CPU, GPU, memory, disk and Wi-Fi in the bar",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
