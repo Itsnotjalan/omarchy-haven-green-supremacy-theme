@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "itsnotjalan.star",
+  "name": "Star",
+  "version": "1.0.0",
+  "author": "Itsnotjalan",
+  "description": "Opens and closes the wall of animated terminals",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "widget/BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Star",
+    "description": "Opens and closes the wall of animated terminals",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "center"
+  }
+}

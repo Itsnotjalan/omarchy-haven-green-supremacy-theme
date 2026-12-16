@@ -1,0 +1,86 @@
+#!/bin/bash
+# rice        show the wall of animated terminals, or open it if it is not there
+# rice stop   close it
+set -uo pipefail
+R=$HOME/.local/share/rice
+# Pictures and gauges with colors of their own come in a night version too.
+night=; [[ $(cat ~/.local/state/omarchy/current/theme.name 2>/dev/null) != haven-night-supremacy ]] || night=-night
+say() { [[ ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} == fr* ]] && echo "$1" || echo "$2"; } # French, English
+TILES=(pixel infos clock donut matrix pipes cava bonsai)
+
+tile() { # what each tile runs
+  case $1 in
+    pixel)  chafa --format symbols --symbols vhalf --colors full --dither none --color-space rgb --work 9 --animate on --stretch --margin-bottom 0 --size "$(tput cols)x$(tput lines)" --clear "$R/pixel$night.gif" ;;
+    infos)  exec bash "$R/infos.bash" ;;
+    clock)  exec tty-clock -c -C "$([[ $night ]] && echo 6 || echo 4)" -f '%d/%m/%Y' ;;
+    donut)  exec "$R/donut" $night ;;
+    matrix) exec cmatrix -b -u 5 -C "$([[ $night ]] && echo cyan || echo blue)" ;;
+    pipes)  exec pipes.sh -p 3 -f 30 -r 3000 -c 4 -c 6 -c 2 ${night:+-c 5 -c 3} ;;
+    cava)   exec cava -p "$R/cava$night.conf" ;;
+    bonsai) LC_NUMERIC=C exec cbonsai -l -i -t 0.06 -w 8 -k "$([[ $night ]] && echo 5,3,13,11 || echo 4,3,6,2)" ;;
+  esac
+}
+if [[ ${1:-} == --tile ]]; then
+  sleep 0.8 # the grid settles first, so programs start at their final size
+  while :; do ( tile "$2" ); sleep 2; done
+fi
+
+clients() { hyprctl clients -j; }
+addresses() { clients | jq -r '.[] | select(.class | startswith("rice-")) | .address'; }
+dsp() { hyprctl dispatch "$1" >/dev/null; }
+close_all() {
+  local a; for a in $(addresses); do dsp "hl.dsp.window.close({ window = \"address:$a\" })"; done
+  for _ in {1..30}; do [[ -z $(addresses) ]] && return; sleep 0.1; done
+}
+
+case ${1:-} in
+  stop) close_all; exit ;;
+  '') ;;
+  *) sed -n '2,3s/^# //p' "$0"; exit 1 ;;
+esac
+
+missing=(); for c in foot jq fastfetch chafa tty-clock cmatrix pipes.sh cava cbonsai; do command -v "$c" >/dev/null || missing+=("$c"); done
+(( ${#missing[@]} == 0 )) || { say "Il manque : ${missing[*]}" "Missing: ${missing[*]}"; exit 1; }
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/rice.lock"; flock -n 9 || { say "rice est déjà en train de s'ouvrir." "rice is already opening."; exit 1; }
+
+# Already complete: go there. Incomplete: start over, as the grid needs them all.
+mapfile -t open < <(clients | jq -r '[.[] | select(.class | startswith("rice-")) | .class] | unique[]')
+if (( ${#open[@]} == ${#TILES[@]} )); then
+  dsp "hl.dsp.focus({ workspace = \"$(clients | jq -r 'first(.[] | select(.class == "rice-pixel")).workspace.id')\" })"; exit
+fi
+close_all
+
+ws=; used=$(clients | jq -r '.[].workspace.id')
+for n in 9 8 7 6 10; do grep -qx "$n" <<<"$used" || { ws=$n; break; }; done
+[[ -n $ws ]] || { say "Aucun espace de travail libre entre 6 et 10." "No free workspace between 6 and 10."; exit 1; }
+active() { hyprctl activewindow -j | jq -r '.class // empty'; }
+add() { # tile, the tile to split, side (r or d), share kept by the tile split (1 = half)
+  if [[ -n ${2:-} ]]; then
+    # The pointer or a busy computer can move the focus: make sure of it first.
+    for _ in {1..20}; do
+      dsp "hl.dsp.focus({ window = \"class:^rice-$2\$\" })"; [[ $(active) == "rice-$2" ]] && break; sleep 0.05
+    done
+    dsp "hl.dsp.layout(\"preselect $3\")"
+  fi
+  setsid -f foot --app-id="rice-$1" --title="$1" -o main.pad=6x6 -o colors-dark.alpha=1 "$0" --tile "$1" >/dev/null 2>&1 9>&-
+  for _ in {1..100}; do [[ $(active) == "rice-$1" ]] && break; sleep 0.05; done
+  [[ -z ${4:-} ]] || dsp "hl.dsp.layout(\"splitratio $4 exact\")"
+}
+build() {
+  dsp "hl.dsp.focus({ workspace = \"$ws\" })"
+  add pixel
+  add clock  pixel  r
+  add infos  pixel  d
+  add matrix clock  d 0.667
+  add cava   matrix d
+  add donut  clock  r
+  add pipes  matrix r
+  add bonsai cava   r
+}
+# Three columns, in the right order from top to bottom?
+in_place() {
+  clients | jq -e '[.[] | select(.class | startswith("rice-"))] | sort_by((.at[0] / 100 | floor), .at[1]) | map(.class[5:])
+    == ["pixel", "infos", "clock", "matrix", "cava", "donut", "pipes", "bonsai"]' >/dev/null
+}
+for _ in 1 2 3; do build; sleep 0.3; in_place && break; close_all; done
+dsp 'hl.dsp.focus({ window = "class:^rice-pixel$" })'

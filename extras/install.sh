@@ -6,7 +6,8 @@ Usage: install.sh <part>            install a part
        install.sh --remove <part>   remove it and put your own files back
        install.sh --check           say what this computer is missing, change nothing
 
-Parts: bar-buttons  window-glow  workspace-slide  lock-screen  dock-icons
+Parts: night-theme  terminal-wall  terminal-look
+       bar-buttons  window-glow  workspace-slide  lock-screen  dock-icons
 U
 }
 here=$(dirname "$(realpath "$0")")
@@ -15,6 +16,10 @@ data=${XDG_DATA_HOME:-$HOME/.local/share}
 state=${XDG_STATE_HOME:-$HOME/.local/state}/haven-green-supremacy
 STATS=itsnotjalan.system-stats
 LOCK=itsnotjalan.lock
+STAR=itsnotjalan.star
+NIGHT=haven-night-supremacy
+LOOK=$HOME/.config/terminal-adn
+BASHRC=$HOME/.bashrc
 TESTED=4.6.1
 CLAUDE_ICON=https://s3-new.macosicons.com/macosicons/parse/Claude__Dark__HrtkF7BbKQ_lowResPng-703bdc35be.png
 
@@ -40,8 +45,10 @@ check() {
     v=$(omarchy version 2>/dev/null || echo unknown)
     [[ $v == "$TESTED"* ]] && echo "ok       Omarchy $v" || echo "caution  Omarchy $v: only tested on $TESTED"
   else echo "problem  Omarchy not found"; fi
-  for c in "hyprctl:window-glow, workspace-slide, lock-screen" "jq:bar-buttons, lock-screen" "python3:bar-buttons" "patch:lock-screen" \
-           "curl:dock-icons (Claude Code)" "magick:dock-icons (Claude Code)" "rsvg-convert:dock-icons (GitHub, AFFiNE)" "uv:dock-icons (GitHub, AFFiNE)"; do
+  for c in "hyprctl:window-glow, workspace-slide, lock-screen, terminal-wall" "jq:bar-buttons, lock-screen, terminal-wall" "python3:bar-buttons" "patch:lock-screen" \
+           "curl:dock-icons (Claude Code)" "magick:dock-icons (Claude Code)" "rsvg-convert:dock-icons (GitHub, AFFiNE)" "uv:dock-icons (GitHub, AFFiNE)" \
+           "fastfetch:terminal-look, terminal-wall" "starship:terminal-look" "gcc:terminal-wall" "foot:terminal-wall" "cmatrix:terminal-wall" "cava:terminal-wall" \
+           "chafa:terminal-wall" "tty-clock:terminal-wall" "pipes.sh:terminal-wall" "cbonsai:terminal-wall"; do
     has "${c%%:*}" && echo "ok       ${c%%:*}" || echo "missing  ${c%%:*}, needed by ${c#*:}"
   done
 }
@@ -138,6 +145,92 @@ remove_dock() {
   rm -rf "$state/dock-icons"; echo "Removed."; reload_icons
 }
 
+# The night theme is a theme of its own, beside the green one. Its black wallpaper is the green theme's.
+install_night() {
+  need omarchy
+  local to=$conf/themes/$NIGHT d f
+  [[ ! -e $to || -f $to/.from-hgs ]] || die "you already have a theme called $NIGHT. Nothing was changed."
+  rm -rf "${to:?}"; mkdir -p "$conf/themes"; cp -r "$here/night-theme" "$to"; touch "$to/.from-hgs"
+  for d in "" intros/ loops/; do
+    for f in "$here/../backgrounds/${d}"3-lueur-noire.*; do [[ ! -f $f ]] || cp "$f" "$to/backgrounds/${d}2-lueur-noire.${f##*.}"; done
+  done
+  omarchy theme set "Haven Night Supremacy"
+  echo "Installed. Go back to green with: omarchy theme set \"Haven Green Supremacy\""
+}
+remove_night() {
+  need omarchy
+  [[ -f $conf/themes/$NIGHT/.from-hgs ]] || die "not installed by this script."
+  [[ $(cat "$HOME/.local/state/omarchy/current/theme.name" 2>/dev/null) != "$NIGHT" ]] || die "it is the theme in use. Pick another one first."
+  rm -rf "${conf:?}/themes/$NIGHT"; echo "Removed."
+}
+
+# The turning DNA and its details: shared by the terminal look and the wall.
+look_files() {
+  local f; mkdir -p "$LOOK"
+  for f in adn.txt gadgets.bash infos.jsonc terminal.bash; do cp "$here/terminal-look/$f" "$LOOK/$f"; done
+  [[ ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} == fr* ]] || sed -i 's/ SYSTEME / SYSTEM /; s/ MATERIEL / HARDWARE /' "$LOOK/infos.jsonc"
+}
+look_files_drop() { # only once neither part uses them
+  [[ -f $state/terminal-look/on || -f $state/terminal-wall/on ]] || rm -rf "${LOOK:?}"
+}
+
+install_look() {
+  need starship fastfetch
+  local kept=$state/terminal-look star=$HOME/.config/starship.toml
+  mkdir -p "$kept"
+  if [[ ! -f $kept/on ]]; then
+    if [[ -f $star ]]; then cp "$star" "$kept/starship.toml"; fi
+    if [[ -f $BASHRC ]]; then cp "$BASHRC" "$kept/bashrc"; fi
+    touch "$kept/on"
+  fi
+  look_files; cp "$here/terminal-look/starship.toml" "$star"
+  if ! grep -qF '.config/terminal-adn/terminal.bash' "$BASHRC" 2>/dev/null; then
+    [[ ! -s $BASHRC || -z $(tail -c1 "$BASHRC") ]] || echo >>"$BASHRC"
+    echo '[[ -r ~/.config/terminal-adn/terminal.bash ]] && source ~/.config/terminal-adn/terminal.bash # HavenGreenSupremacy' >>"$BASHRC"
+  fi
+  echo "Installed. Open a new terminal to see it."
+}
+remove_look() {
+  local kept=$state/terminal-look
+  [[ -f $kept/on ]] || die "not installed by this script."
+  sed -i '/terminal-adn\/terminal\.bash.*# HavenGreenSupremacy$/d' "$BASHRC"
+  if [[ -f $kept/starship.toml ]]; then cp "$kept/starship.toml" "$HOME/.config/starship.toml"; else rm -f "$HOME/.config/starship.toml"; fi
+  rm -rf "$kept"; look_files_drop; echo "Removed. Open a new terminal."
+}
+
+WALL_REPO=(foot jq fastfetch cmatrix cava chafa gcc) WALL_AUR=(tty-clock pipes.sh cbonsai)
+install_wall() {
+  need omarchy omarchy-shell hyprctl
+  local c repo=() aur=() bin=$HOME/.local/bin/rice to=$HOME/.local/share/rice
+  for c in "${WALL_REPO[@]}"; do has "$c" || repo+=("$c"); done
+  for c in "${WALL_AUR[@]}"; do has "$c" || aur+=("$c"); done
+  if (( ${#repo[@]} + ${#aur[@]} )); then
+    echo "Programs are missing. Nothing was changed. Run, then try again:" >&2
+    (( ! ${#repo[@]} )) || echo "  omarchy pkg add ${repo[*]}" >&2
+    (( ! ${#aur[@]} )) || echo "  omarchy pkg aur add ${aur[*]}" >&2
+    exit 1
+  fi
+  [[ -f $state/terminal-wall/on || ( ! -e $bin && ! -e $to ) ]] || die "you already have a 'rice' of your own. Nothing was changed."
+  scratch; gcc -O2 -o "$tmp/donut" "$here/terminal-wall/files/donut.c" -lm || die "the donut did not compile. Nothing was changed."
+  mkdir -p "$state/terminal-wall" "${bin%/*}" "$to"; touch "$state/terminal-wall/on"
+  [[ -d $LOOK ]] || look_files
+  cp "$here"/terminal-wall/files/* "$tmp/donut" "$to/"; cp "$here/terminal-wall/rice" "$bin"; chmod +x "$bin" "$to/donut"
+  hypr_add terminal-wall
+  plugin_put "$here/terminal-wall/star" "$STAR"
+  if ! jq -e --arg i "$STAR" '[.bar.layout[]?[]?.id] | index($i)' "$conf/shell.json" >/dev/null 2>&1; then
+    omarchy plugin enable "$STAR" --section center --index 0
+  fi
+  echo "Installed. Click the star beside the clock, or run: rice"
+}
+remove_wall() {
+  need omarchy omarchy-shell
+  [[ -f $state/terminal-wall/on ]] || die "not installed by this script."
+  "$HOME/.local/bin/rice" stop || true
+  [[ ! -d $conf/plugins/$STAR ]] || plugin_drop "$STAR" >/dev/null
+  hypr_drop terminal-wall
+  rm -rf "$HOME/.local/bin/rice" "$HOME/.local/share/rice" "$state/terminal-wall"; look_files_drop; echo "Removed."
+}
+
 verb=install
 case ${1:-} in
   ''|-h|--help) usage; exit 0 ;;
@@ -146,6 +239,7 @@ case ${1:-} in
 esac
 (( EUID != 0 )) || die "do not run this as root."
 case ${1:-} in
+  night-theme) ${verb}_night ;; terminal-wall) ${verb}_wall ;; terminal-look) ${verb}_look ;;
   bar-buttons) ${verb}_bar ;; window-glow|workspace-slide) ${verb}_hypr "$1" ;;
   lock-screen) ${verb}_lock ;; dock-icons) ${verb}_dock ;;
   *) usage >&2; exit 1 ;;

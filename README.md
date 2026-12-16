@@ -5,7 +5,7 @@
 # HavenGreenSupremacy
 
 **A dark phosphor-green theme for [Omarchy](https://omarchy.org), with an animated ASCII wallpaper.**
-**Plus five optional parts: bar buttons, window glow, workspace slide, lock screen and dock icons.**
+**Plus eight optional parts, among them a midnight blue version with neon colors and a wall of animated terminals.**
 
 ![The wallpaper intro: a circle of light types out a winged figure in ASCII](assets/intro.gif)
 
@@ -22,13 +22,16 @@ This is the author's current desktop, cut into independent parts. Only the theme
 | | Part | What it changes |
 |---|---|---|
 | 1 | [The theme](#1-the-theme) | Colors and animated wallpaper |
-| 2 | [Bar buttons](#2-bar-buttons) | Two buttons: applications in memory, and system |
-| 3 | [Window glow](#3-window-glow) | A halo around the window you are in |
-| 4 | [Workspace slide](#4-workspace-slide) | Workspaces slide when you switch |
-| 5 | [Lock screen](#5-lock-screen) | A thunderstorm over the Omarchy logo |
-| 6 | [Dock icons](#6-dock-icons) | Dark icons for six apps |
+| 2 | [Night theme](#2-night-theme) | The same figure in midnight blue and white, with neon colors |
+| 3 | [Terminal wall](#3-terminal-wall) | A star in the bar that opens eight animated terminals |
+| 4 | [Terminal look](#4-terminal-look) | A framed prompt with gauges, and a turning DNA |
+| 5 | [Bar buttons](#5-bar-buttons) | Two buttons: applications in memory, and system |
+| 6 | [Window glow](#6-window-glow) | A halo around the window you are in |
+| 7 | [Workspace slide](#7-workspace-slide) | Workspaces slide when you switch |
+| 8 | [Lock screen](#8-lock-screen) | A thunderstorm over the Omarchy logo |
+| 9 | [Dock icons](#9-dock-icons) | Dark icons for six apps |
 
-Parts 2 to 6 also work with any other Omarchy theme. Parts 2, 3 and 5 take their colors from the theme in use.
+Parts 3 to 9 also work with any other Omarchy theme. Parts 4, 5, 6 and 8 take their colors from the theme in use. So does part 3, except for its picture and its sound bars.
 
 ## 1. The theme
 
@@ -40,10 +43,51 @@ Near-black greens, a luminous green accent, and a red-orange that keeps errors v
 |---|---|
 | `1-lueur-divine` | Animated, with intro and loop (1920x1080) |
 | `2-ascii` | The original still picture (2560x1440), lighter on the battery |
+| `3-lueur-noire` | The animated one in pure black and white (1920x1080) |
 
 **How it works.** `colors.toml` holds the palette, and Omarchy generates the colors of the terminal, btop, Neovim, window borders, the bar and more from it. The animation is three files with the same name: a still picture, a 6-second clip in `backgrounds/intros/` and a 12-second clip in `backgrounds/loops/`. Omarchy plays the intro once when the wallpaper is set, then runs the loop. A video used directly as a wallpaper gets no intro, which is why the still is there.
 
-## 2. Bar buttons
+## 2. Night theme
+
+![The intro in neon colors: a circle of light types out the winged figure](assets/night-intro.gif)
+
+For when you are tired of green: a near-black midnight blue, brilliant white text, and cyan, blue, violet, pink, mint and gold for everything else.
+
+![The three night wallpapers: white on midnight blue, neon colors, and white on black](assets/night-wallpapers.png)
+
+All three wallpapers are animated, with the same intro and loop as the green one.
+
+**How it works.** In Omarchy the colors belong to the theme, so this is a second theme, "Haven Night Supremacy", installed beside the first. Switch whenever you like:
+
+```bash
+omarchy theme set "Haven Night Supremacy"
+omarchy theme set "Haven Green Supremacy"
+```
+
+## 3. Terminal wall
+
+![Eight terminals: a knight before a moon, a clock, a donut, a DNA, falling letters, pipes, sound bars and a bonsai](assets/terminal-wall.png)
+
+A star beside the clock opens eight animated terminals on a free workspace: a winged knight in pixel art, a clock, a turning donut, a DNA with the details of your computer, falling letters, pipes, sound bars and a growing bonsai.
+
+| On the star | What happens |
+|---|---|
+| Click, wall closed | Opens it |
+| Click, wall open elsewhere | Takes you there |
+| Click, on the wall | Closes it |
+| Right-click | Closes it from anywhere |
+
+**How it works.** The star is an Omarchy bar plugin that runs a script called `rice`. You can also type `rice` and `rice stop` in a terminal. The sound bars stay flat until something plays. The picture and the sound bars are green, or neon with the night theme. The wall keeps the processor busy while it is open, so close it on battery.
+
+## 4. Terminal look
+
+![A terminal with the turning DNA, the details of the computer, and a framed prompt with processor and memory gauges](assets/terminal-look.png)
+
+Opening a terminal shows a DNA that turns until you press a key, beside the details of your computer. The prompt sits in a frame with the folder, the Git branch, how long the last command took, and gauges for the processor and memory. A battery warning shows from 20%.
+
+**How it works.** The prompt is a [Starship](https://starship.rs) configuration. The gauges are read straight from Linux each time the prompt is drawn. The DNA needs a window of at least 84 columns and 27 lines; smaller ones skip it.
+
+## 5. Bar buttons
 
 ![The memory panel on the left, the system panel on the right](assets/bar-buttons.png)
 
@@ -55,7 +99,7 @@ Near-black greens, a luminous green accent, and a red-orange that keeps errors v
 
 **How it works.** It is an Omarchy bar plugin that reads the counters Linux already keeps, every 2 seconds. It stops while the bar is hidden or the screen is locked. A small Python script adds up the memory of each application. Closing takes a second click to confirm and asks the application politely first. If it stays open, the button offers to force it, and **forcing loses unsaved work**. The desktop itself is never in the list. It speaks English and French.
 
-## 3. Window glow
+## 6. Window glow
 
 ![The active window, surrounded by a green halo](assets/window-glow.png)
 
@@ -63,13 +107,13 @@ A halo shows which window has the keyboard, and the others are slightly dimmed. 
 
 **How it works.** It is a Hyprland shadow with no offset, painted in the border color of the current theme. The size, softness, opacity and dimming are the first four settings of `~/.config/hypr/hgs-window-glow.lua`.
 
-## 4. Workspace slide
+## 7. Workspace slide
 
 With `Super + 1`, `Super + 2` and so on, the workspaces slide sideways instead of changing at once.
 
 **How it works.** Omarchy turns this Hyprland animation off, and this part turns it on again. It lasts 0.3 seconds, whatever the distance. To change that, edit `speed` in `~/.config/hypr/hgs-workspace-slide.lua`: it counts in tenths of a second.
 
-## 5. Lock screen
+## 8. Lock screen
 
 ![Rain and lightning break the Omarchy logo apart above the password field](assets/lock-screen.gif)
 
@@ -84,7 +128,7 @@ Rain falls on the Omarchy logo, lightning breaks it up piece by piece, and after
 
 **Before you use it:** it is a copy, so it does not receive Omarchy's fixes to its lock screen. Run its install command again after each Omarchy update.
 
-## 6. Dock icons
+## 9. Dock icons
 
 ![File manager, terminal, GitHub Desktop, AFFiNE and Deezer icons](assets/dock-icons.png)
 
@@ -113,7 +157,7 @@ The other apps keep their own icon. The installer does not change which apps are
 | **Omarchy 4** with Hyprland | It was made and tested on **4.6.1** only. Another version may refuse a part |
 | A normal user, never `sudo` | Everything goes in your home folder |
 | An internet connection | To download the theme |
-| About 60 MB of free space | The theme and its history |
+| About 150 MB of free space | The theme and its history. The night theme takes 37 MB more |
 
 **For the wallpaper intro:** background intros must be on (`omarchy theme bg intro enable`), and so must Hyprland animations. Otherwise the wallpaper works but skips its intro.
 
@@ -121,6 +165,9 @@ The other apps keep their own icon. The installer does not change which apps are
 
 | Part | Tools it needs | Other conditions |
 |---|---|---|
+| Night theme | None | The same two conditions for its intro |
+| Terminal wall | `foot`, `jq`, `fastfetch`, `cmatrix`, `cava`, `chafa`, `gcc`, and from the AUR `tty-clock`, `pipes.sh`, `cbonsai` | A free workspace between 6 and 10. No command of your own called `rice`. Made on a 1920x1080 screen |
+| Terminal look | `starship`, `fastfetch` | Bash as your shell. It replaces your Starship configuration while installed |
 | Bar buttons | `jq`, `python3` | The graphics reading needs an **Intel** GPU. The Wi-Fi reading needs a Wi-Fi card. Without them those two show a dash |
 | Window glow | None | It replaces your own shadow and dimming settings while installed |
 | Workspace slide | None | Hyprland animations turned on |
@@ -149,6 +196,9 @@ cd ~/.config/omarchy/themes/haven-green-supremacy/extras
 Then run only the lines you want. Each part is on as soon as it is installed:
 
 ```bash
+./install.sh night-theme
+./install.sh terminal-wall
+./install.sh terminal-look
 ./install.sh bar-buttons
 ./install.sh window-glow
 ./install.sh workspace-slide
@@ -156,9 +206,16 @@ Then run only the lines you want. Each part is on as soon as it is installed:
 ./install.sh dock-icons
 ```
 
+**For the terminal wall,** install its programs first. If any is missing, the installer stops and prints the exact commands:
+
+```bash
+omarchy pkg add cmatrix cava chafa
+omarchy pkg aur add tty-clock pipes.sh cbonsai
+```
+
 **After the lock screen,** try it while you are at the computer, with your work saved: `omarchy system lock`.
 
-The glow, the slide and the lock screen each add one line at the end of `~/.config/hypr/hyprland.lua`. Your original is kept beside it as `hyprland.lua.before-hgs`. If Hyprland reports an error in a part, the installer takes it out again.
+The terminal wall, the glow, the slide and the lock screen each add one line at the end of `~/.config/hypr/hyprland.lua`. Your original is kept beside it as `hyprland.lua.before-hgs`. If Hyprland reports an error in a part, the installer takes it out again. The terminal look adds one line at the end of `~/.bashrc`, and keeps your Starship configuration to put it back later.
 
 ## Undo
 
@@ -167,7 +224,7 @@ The glow, the slide and the lock screen each add one line at the end of `~/.conf
 | One part | `./install.sh --remove <part>`, with the same name as above |
 | The theme | Pick another theme, then `omarchy theme remove haven-green-supremacy` |
 
-Remove the parts **before** the theme, because the installer is inside its folder. Removing the dock icons puts back the personal icons you had.
+Remove the parts **before** the theme, because the installer is inside its folder. Before removing the night theme, switch to another one. Removing the dock icons puts back the personal icons you had.
 
 ## If something goes wrong
 
@@ -179,6 +236,7 @@ Remove the parts **before** the theme, because the installer is inside its folde
 ## Credits
 
 - The ASCII picture comes from [Wallhaven](https://wallhaven.cc/w/og7vpm), uploaded by VizAllAround and tagged *Lords of the Fallen*. The original artist is not named there. The animation and the logo are derived from it. All rights to the picture stay with their owners; if it is yours and you want it credited or removed, please open an issue.
+- The donut is after Andy Sloane's [donut.c](https://www.a1k0n.net/2011/07/20/donut-math.html). The other programs of the wall are installed from their own packages, not copied here.
 - The lock screen is built from [Omarchy](https://github.com/omacom/omarchy)'s own, under the MIT License.
 - App names and logos belong to their owners. This project is not affiliated with any of them.
 - The palette was started with Aether. The animation, plugins, icons and scripts were made with Claude Code.

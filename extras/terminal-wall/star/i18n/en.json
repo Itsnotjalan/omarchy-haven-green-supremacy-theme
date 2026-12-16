@@ -1,0 +1,9 @@
+{
+  "open": "Click to open the wall of animated terminals",
+  "opening": "The wall of terminals is opening…",
+  "go": "Click to go to the wall of terminals · Right-click to close it",
+  "close": "Click to close the wall of terminals",
+  "missingTitle": "Programs are missing. Run in a terminal:",
+  "failedTitle": "The wall of terminals did not open",
+  "failed": "Message from rice: %1"
+}

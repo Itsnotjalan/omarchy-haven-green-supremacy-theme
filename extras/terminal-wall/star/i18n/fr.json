@@ -1,0 +1,9 @@
+{
+  "open": "Clic : ouvrir le mur de terminaux animés",
+  "opening": "Le mur de terminaux s'ouvre…",
+  "go": "Clic : aller au mur de terminaux · Clic droit : le fermer",
+  "close": "Clic : fermer le mur de terminaux",
+  "missingTitle": "Il manque des programmes. Lance dans un terminal :",
+  "failedTitle": "Le mur de terminaux ne s'est pas ouvert",
+  "failed": "Message de rice : %1"
+}

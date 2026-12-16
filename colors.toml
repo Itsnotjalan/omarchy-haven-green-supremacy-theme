@@ -31,3 +31,7 @@ bright_green = "#aabd3f"
 bright_cyan = "#43d09f"
 bright_blue = "#78d06d"
 bright_magenta = "#52aa72"
+
+# Window borders
+hyprland_active_border = "rgba(78d06dff) rgba(43d09fff) 45deg"
+hyprland_inactive_border = "rgba(20271cff)"

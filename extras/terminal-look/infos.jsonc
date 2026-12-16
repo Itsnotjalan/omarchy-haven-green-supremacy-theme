@@ -1,0 +1,108 @@
+{
+ "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+ "logo": {
+  "type": "none"
+ },
+ "display": {
+  "separator": "  ",
+  "color": {
+   "keys": "blue"
+  },
+  "bar": {
+   "char": {
+    "elapsed": "\u25b0",
+    "total": "\u25b1"
+   },
+   "width": 12,
+   "border": {
+    "left": "",
+    "right": ""
+   }
+  },
+  "percent": {
+   "type": 3
+  }
+ },
+ "modules": [
+  {
+   "type": "title",
+   "format": "{#1;95}{user-name}",
+   "color": {
+    "user": "1;95"
+   }
+  },
+  {
+   "type": "custom",
+   "format": "\u001b[36m\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u001b[34m\u2501\u2501\u2501\u2501\u2501\u2501\u001b[35m\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u001b[95m\u2501\u2501\u2501\u2501\u2501\u2501"
+  },
+  {
+   "type": "custom",
+   "format": "\u001b[1;96m\u25e2 SYSTEME \u25e3"
+  },
+  {
+   "type": "os",
+   "key": "OS  ",
+   "keyColor": "bold_cyan",
+   "outputColor": "96"
+  },
+  {
+   "type": "wm",
+   "key": "WM  ",
+   "format": "{pretty-name} {version}",
+   "keyColor": "bold_magenta",
+   "outputColor": "magenta"
+  },
+  {
+   "type": "kernel",
+   "key": "KRN ",
+   "format": "{release}",
+   "keyColor": "1;95",
+   "outputColor": "95"
+  },
+  {
+   "type": "uptime",
+   "key": "UP  ",
+   "keyColor": "bold_yellow",
+   "outputColor": "93"
+  },
+  "break",
+  {
+   "type": "custom",
+   "format": "\u001b[1;93m\u25e2 MATERIEL \u25e3"
+  },
+  {
+   "type": "cpu",
+   "key": "CPU ",
+   "format": "{name}",
+   "keyColor": "bold_cyan",
+   "outputColor": "96"
+  },
+  {
+   "type": "memory",
+   "key": "RAM ",
+   "format": "{percentage-bar} {percentage}",
+   "keyColor": "bold_magenta",
+   "outputColor": "magenta"
+  },
+  {
+   "type": "disk",
+   "key": "SSD ",
+   "folders": "/",
+   "format": "{size-percentage-bar} {size-percentage}",
+   "keyColor": "1;95",
+   "outputColor": "95"
+  },
+  {
+   "type": "battery",
+   "key": "PWR ",
+   "format": "{capacity-bar} {capacity}",
+   "keyColor": "bold_green",
+   "outputColor": "92"
+  },
+  "break",
+  {
+   "type": "colors",
+   "symbol": "circle"
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+add_newline = true
+command_timeout = 200
+format = '''[╭─](blue)$directory$git_branch$git_status$cmd_duration$fill[┤](blue)${env_var.HUD_LOW}${env_var.HUD_WAVE}${env_var.HUD_CPU}[ ├─┤ ](blue)${env_var.HUD_MEMBAR}${env_var.HUD_MEM}[ ├─◆─╮](blue)
+[╰─◈─](blue)$character'''
+
+[directory]
+truncation_length = 2
+truncation_symbol = '…/'
+format = '[◢](bright-blue)[   $path ](bold black bg:bright-blue)[◣](bright-blue)'
+
+[git_branch]
+format = '[─◢](purple)[  $branch](bold black bg:purple)'
+
+[git_status]
+format = '[( $all_status)  ](bold black bg:purple)[◣](purple)'
+modified = '✱'
+untracked = '+'
+staged = '●'
+ahead = '⇡${count}'
+behind = '⇣${count}'
+diverged = '⇕'
+deleted = '✗'
+renamed = '»'
+stashed = ''
+conflicted = '!'
+
+[cmd_duration]
+min_time = 2000
+format = '[─⟪ ](blue)[  $duration](yellow)[ ⟫](blue)'
+
+[fill]
+symbol = '─'
+style = 'blue'
+
+[env_var.HUD_LOW]
+variable = 'HUD_LOW'
+format = ' [  $env_value](bold red) '
+
+[env_var.HUD_WAVE]
+variable = 'HUD_WAVE'
+format = ' [CPU ](bold cyan)[$env_value](cyan)'
+
+[env_var.HUD_CPU]
+variable = 'HUD_CPU'
+format = '[ $env_value](bright-cyan)'
+
+[env_var.HUD_MEMBAR]
+variable = 'HUD_MEMBAR'
+format = '[RAM ](bold bright-purple)[$env_value](bright-purple)'
+
+[env_var.HUD_MEM]
+variable = 'HUD_MEM'
+format = '[ $env_value](bright-purple)'
+
+[character]
+success_symbol = '[❯](bold cyan)[❯](bold purple)[❯](bold bright-purple)'
+error_symbol = '[❯❯❯](bold red)'
