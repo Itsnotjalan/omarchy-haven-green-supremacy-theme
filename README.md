@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/logo.png" width="220" alt="HavenGreenSupremacy logo: the winged ASCII figure glowing on a glass app tile">
+<img src="assets/logo.png" width="220" alt="HavenGreenSupremacy logo: the winged ASCII figure on a glass app tile, half green, half neon">
 
 # HavenGreenSupremacy
 
