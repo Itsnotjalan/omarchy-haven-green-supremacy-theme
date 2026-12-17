@@ -12,7 +12,31 @@
    property string passwordText: ""
    property bool syncingPasswordText: false
    property bool viewReady: false
-@@ -124,7 +129,9 @@
+@@ -40,9 +45,14 @@
+     : 1
+   readonly property bool showPasswordCursor: inputEnabled && !authenticatingPassword && failureMessage.length === 0
+   readonly property bool errorState: failureMessage.length > 0
++  // Gold while the light holds the wordmark.
++  readonly property real divine: storm.item ? storm.item.divine : 0
++  readonly property color borderTone: divine > 0.02
++    ? Qt.tint(Commons.Color.lock.borderActive, Qt.alpha(storm.item.gold, Math.round(divine * 20) / 20))
++    : Commons.Color.lock.borderActive
+   readonly property var inputBorderSpec: errorState
+     ? Border.surfaceSpec("lock", "border-error", Commons.Color.lock.borderError, root.outlineThickness, "border-alpha")
+-    : Border.surfaceSpec("lock", "border-active", Commons.Color.lock.borderActive, root.outlineThickness, "border-alpha")
++    : Border.surfaceSpec("lock", "border-active", root.borderTone, root.outlineThickness, "border-alpha")
+ 
+   // A video wallpaper shows its still poster: nothing plays behind the lock.
+   readonly property bool video: Util.isVideoPath(root.backgroundPath)
+@@ -87,6 +97,7 @@
+     if (!viewReady) return
+     if (failedAttempts > 0 && !Style.reduceMotion) {
+       shakeAnimation.restart()
++      if (storm.item) storm.item.smite(inputField.x + inputField.width / 2, inputField.y)
+     } else {
+       shakeAnimation.stop()
+       shakeTransform.x = 0
+@@ -124,7 +135,9 @@
        id: wallpaper
        objectName: "lockWallpaper"
        anchors.fill: parent
@@ -23,7 +47,7 @@
        version: root.backgroundVersion
        versionPrefix: root.backgroundVersionPrefix
        // Decode only once sized, at the lock's own size: an unsized first
-@@ -140,6 +147,7 @@
+@@ -140,6 +153,7 @@
  
      MultiEffect {
        anchors.fill: wallpaper
@@ -31,7 +55,7 @@
        source: wallpaper
        autoPaddingEnabled: false
        blurEnabled: root.loadBackground && wallpaper.ready
-@@ -149,18 +157,48 @@
+@@ -149,18 +163,63 @@
        contrast: -0.08
      }
  
@@ -44,6 +68,7 @@
 +      source: Qt.resolvedUrl("Storm.qml")
 +    }
 +    Binding { target: storm.item; when: storm.item !== null; property: "color"; value: Commons.Color.accent }
++    Binding { target: storm.item; when: storm.item !== null; property: "background"; value: Commons.Color.background }
 +    Binding { target: storm.item; when: storm.item !== null; property: "foreground"; value: Commons.Color.foreground }
 +    Binding { target: storm.item; when: storm.item !== null; property: "running"; value: root.animate && !Style.reduceMotion }
 +    Binding {
@@ -52,6 +77,20 @@
 +      property: "shelf"
 +      value: Qt.rect(inputField.x, inputField.y, inputField.width, inputField.height)
 +    }
++
++    Loader {
++      id: hours
++      anchors.horizontalCenter: parent.horizontalCenter
++      y: Math.round(parent.height * 0.085)
++      active: root.loadBackground
++      source: Qt.resolvedUrl("Hours.qml")
++    }
++    Binding { target: hours.item; when: hours.item !== null; property: "storm"; value: storm.item }
++    Binding { target: hours.item; when: hours.item !== null; property: "running"; value: root.animate }
++    Binding { target: hours.item; when: hours.item !== null; property: "accent"; value: Commons.Color.accent }
++    Binding { target: hours.item; when: hours.item !== null; property: "foreground"; value: Commons.Color.foreground }
++    Binding { target: hours.item; when: hours.item !== null; property: "fontFamily"; value: Style.font.family }
++    Binding { target: hours.item; when: hours.item !== null; property: "locale"; value: Qt.locale(Commons.I18n.formatLocale) }
 +
      MouseArea {
        anchors.fill: parent
@@ -82,7 +121,20 @@
        color: Commons.Color.lock.background
        borderSpec: root.inputBorderSpec
        radius: Style.cornerRadius
-@@ -227,6 +265,10 @@
+@@ -212,7 +271,12 @@
+           visible: passwordInput.cursorVisible
+         }
+ 
++        property int lastLength: 0
+         onTextChanged: {
++          // The same spark for every key, so it tells no more than the dots do.
++          if (!root.syncingPasswordText && text.length > lastLength && storm.item && !Style.reduceMotion)
++            storm.item.spark(inputField.x, inputField.y, inputField.width)
++          lastLength = text.length
+           if (!root.syncingPasswordText) root.passwordTextEdited(text)
+           if (text.length > 0) {
+             root.wakeRequested()
+@@ -227,6 +291,10 @@
          }
  
          Keys.onPressed: function(event) {
@@ -93,7 +145,16 @@
            root.wakeRequested()
            if (event.isAutoRepeat && root.dropsAutoRepeat(event.key)) {
              event.accepted = true
-@@ -292,5 +334,11 @@
+@@ -247,6 +315,8 @@
+         color: root.authenticatingPassword ? Commons.Color.lock.text : (root.failureMessage.length > 0 ? Commons.Color.lock.textError : Commons.Color.lock.placeholder)
+         font.family: Style.font.family
+         font.pixelSize: root.fieldFontSize
++        fontSizeMode: Text.HorizontalFit
++        minimumPixelSize: 12
+         font.italic: !root.authenticatingPassword && root.failureMessage.length > 0
+         horizontalAlignment: Text.AlignHCenter
+         verticalAlignment: Text.AlignVCenter
+@@ -292,5 +362,11 @@
        font.italic: true
        horizontalAlignment: Text.AlignHCenter
      }
@@ -127,7 +188,7 @@
      logEvent("lock-requested")
      queueSessionLock()
  
-@@ -245,6 +248,7 @@
+@@ -245,14 +248,19 @@
    function finishUnlock() {
      if (!root.currentlyLocked()) return
  
@@ -135,7 +196,19 @@
      lockRequested = false
      pendingSessionLock = false
      sessionLockStabilizeTimer.stop()
-@@ -370,7 +374,31 @@
+     pendingSessionLockTimer.stop()
+     resetAuthenticationState()
+     idleBlankTimer.stop()
++    var lit = !fingerprintPaused && !Style.reduceMotion
+     sessionLock.locked = false
+     syncSessionLocked()
++    if (lit && dawn.item) dawn.item.clearing = true
++    else dawn.active = false
++    dawnTimer.restart()
+     logEvent("unlocked")
+     runWake()
+   }
+@@ -370,7 +378,31 @@
      armFingerprintRetry(FingerprintModel.MATCH_RETRY_MS)
    }
  
@@ -167,23 +240,27 @@
      pauseFingerprint()
      if (!blankProcess.running) blankProcess.running = true
    }
-@@ -501,6 +529,7 @@
+@@ -501,6 +533,10 @@
          sessionLockStabilizeTimer.stop()
          pendingSessionLockTimer.stop()
          root.startFingerprint()
 +        if (root.saverActive) saverStartTimer.restart()
++        // A fresh one each time, not one still clearing from the last unlock.
++        dawn.active = false
++        dawn.active = !Style.reduceMotion
        }
      }
  
-@@ -514,6 +543,7 @@
+@@ -514,6 +550,8 @@
        }
  
        if (!locked && root.lockRequested) {
++        dawn.active = false
 +        root.stopSaver()
          root.lockRequested = false
          root.pendingSessionLock = false
          sessionLockStabilizeTimer.stop()
-@@ -547,6 +577,8 @@
+@@ -547,6 +585,8 @@
          failedAttempts: root.failedAttempts
          inputEnabled: root.lockRequested
          loadBackground: root.locked
@@ -192,7 +269,27 @@
          passwordText: root.enteredPassword
          onPasswordTextEdited: function(password) { root.enteredPassword = password }
          onSubmitPassword: function(password) { root.submitPassword(password) }
-@@ -853,7 +885,11 @@
+@@ -557,6 +597,19 @@
+     }
+   }
+ 
++  // Decoration only: the session is already unlocked when it plays. Loaded once the
++  // lock covers every screen, and always gone a second after the unlock.
++  Loader {
++    id: dawn
++    active: false
++    source: Qt.resolvedUrl("Dawn.qml")
++  }
++  Timer {
++    id: dawnTimer
++    interval: 1000
++    onTriggered: if (!root.lockRequested) dawn.active = false
++  }
++
+   PanelWindow {
+     id: previewWindow
+     // Right-to-left languages read this window mirrored.
+@@ -853,7 +906,11 @@
  
    Timer {
      id: idleBlankTimer
@@ -205,7 +302,7 @@
      // A resume reaches this as soon as the kernel thaws, seconds before the
      // panel lights (on NVIDIA it waits out a VT switch and a modeset), so the
      // idle run-up blanked the lock just as it appeared.
-@@ -890,6 +926,76 @@
+@@ -890,6 +947,76 @@
      }
    }
  

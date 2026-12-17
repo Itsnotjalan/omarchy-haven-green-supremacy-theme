@@ -28,7 +28,7 @@ This is the author's current desktop, cut into independent parts. Only the theme
 | 5 | [Bar buttons](#5-bar-buttons) | Two buttons: applications in memory, and system |
 | 6 | [Window glow](#6-window-glow) | A halo around the window you are in |
 | 7 | [Workspace slide](#7-workspace-slide) | Workspaces slide when you switch |
-| 8 | [Lock screen](#8-lock-screen) | A thunderstorm over the Omarchy logo |
+| 8 | [Lock screen](#8-lock-screen) | A thunderstorm breaks the Omarchy logo, and golden light rebuilds it |
 | 9 | [Dock icons](#9-dock-icons) | Dark icons for six apps |
 
 Parts 3 to 9 also work with any other Omarchy theme. Parts 4, 5, 6 and 8 take their colors from the theme in use. So does part 3, except for its picture and its sound bars.
@@ -115,16 +115,23 @@ With `Super + 1`, `Super + 2` and so on, the workspaces slide sideways instead o
 
 ## 8. Lock screen
 
-![Rain and lightning break the Omarchy logo apart above the password field](assets/lock-screen.gif)
+![Pixel lightning breaks the Omarchy logo apart under a clock, then golden light lifts the pieces back into place](assets/lock-screen.gif)
 
-Rain falls on the Omarchy logo, lightning breaks it up piece by piece, and after 30 seconds it comes back in a burst of light.
+Rain falls on the Omarchy logo and lightning breaks it up piece by piece. Then the rain freezes in the air, a golden light comes down, and the pieces rise from the ground to rebuild the logo. The whole cycle lasts 30 seconds.
 
-> **Flashing lights:** this screen has lightning and one white flash every 30 seconds. With Omarchy's reduced motion on, the storm does not move.
+- The time and date are written in the style of the logo, with a line that fills up over the minute.
+- Each key makes sparks, the same for every key, so they say nothing about your password.
+- A wrong password brings lightning down on the field. The right one ends in a golden light that fades over your desktop.
 
-**How it works.** Only the picture is new. The installer copies the lock screen of *your* Omarchy and applies [a patch](extras/lock-screen/lock.patch) you can read. The password and fingerprint checks stay Omarchy's own. The patch also:
+> **Flashing lights:** this screen has lightning, one bright golden flash every 30 seconds and another when you unlock. With Omarchy's reduced motion on, the storm does not move and unlocking does not flash.
+
+**How it works.** The installer copies the lock screen of *your* Omarchy and applies [a patch](extras/lock-screen/lock.patch) you can read. The password and fingerprint checks stay Omarchy's own. The patch also:
 
 - keeps the screen lit for 65 seconds instead of 5, so you can see the storm;
-- plays the Omarchy screensaver over the lock screen when the computer locks by itself. The key that closes it is not typed into the password.
+- plays the Omarchy screensaver over the lock screen when the computer locks by itself. The key that closes it is not typed into the password;
+- plays the golden light after the computer is unlocked, so it cannot hold you up.
+
+While it shows, the storm uses about 70% of one processor core (measured on an Intel Tiger Lake laptop). It stops when the screen goes dark. The sky is a small graphics program: `sky.frag` is its source, and `sky.frag.qsb` is the same thing compiled.
 
 **Before you use it:** it is a copy, so it does not receive Omarchy's fixes to its lock screen. Run its install command again after each Omarchy update.
 

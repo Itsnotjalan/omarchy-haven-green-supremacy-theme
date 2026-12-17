@@ -9,6 +9,6 @@ mkdir -p "$out"; cp -rL "$src/." "$out/"; chmod -R u+w "$out"
 if ! patch -d "$out" -p1 --fuzz=0 --no-backup-if-mismatch -s <"$here/lock.patch"; then
   rm -rf "$out"; echo "This Omarchy version has a different lock screen. Nothing was installed." >&2; exit 1
 fi
-cp "$here/Storm.qml" "$out/"
+cp "$here"/{Storm,PixelClock,Hours,Dawn}.qml "$here"/sky.frag{,.qsb} "$out/"
 jq '.id = "itsnotjalan.lock" | .name = "Storm Lock Screen" | .omarchy = ((.omarchy // {}) + {clonedFrom: "omarchy.lock"}) | del(.omarchy.clonePaths)' \
   "$src/manifest.json" >"$out/manifest.json"
