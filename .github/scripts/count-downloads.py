@@ -40,10 +40,12 @@ def badge(days):
 
 
 def main():
-    traffic = os.environ.get("TRAFFIC_TOKEN")
+    traffic = os.environ.get("TRAFFIC_TOKEN", "").strip()
     token = os.environ["GITHUB_TOKEN"]
     if not traffic:
         sys.exit("The TRAFFIC_TOKEN secret is missing: see the comment at the top of the workflow.")
+    if not traffic.isascii() or " " in traffic:
+        sys.exit("The TRAFFIC_TOKEN secret is not a token: something else was pasted with it. Set it again.")
     clones = call("GET", "/traffic/clones?per=day", traffic)["clones"]
 
     if call("GET", f"/branches/{BRANCH}", token) is None:
