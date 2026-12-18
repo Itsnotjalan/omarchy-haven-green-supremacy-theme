@@ -4,6 +4,8 @@
 
 # HavenGreenSupremacy
 
+![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FItsnotjalan%2Fomarchy-haven-green-supremacy-theme%2Fstats%2Fbadge.json)
+
 **A dark phosphor-green theme for [Omarchy](https://omarchy.org), with an animated ASCII wallpaper.**
 **Plus eight optional parts, among them a midnight blue version with neon colors and a wall of animated terminals.**
 

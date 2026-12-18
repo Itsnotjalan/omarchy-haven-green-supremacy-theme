@@ -1,0 +1,30 @@
+# Once a day, adds GitHub's download numbers to a total that never expires,
+# shown as the badge at the top of the README.
+#
+# It needs one secret, TRAFFIC_TOKEN, as GitHub shows downloads to the owner only:
+# a fine-grained token limited to this repository, with "Administration" set to
+# "Read-only" and nothing else. Settings > Secrets and variables > Actions.
+name: Count downloads
+
+on:
+  schedule:
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Count
+        env:
+          TRAFFIC_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+          SCRIPT_URL: ${{ github.api_url }}/repos/${{ github.repository }}/contents/.github/scripts/count-downloads.py?ref=${{ github.sha }}
+        # Fetched through the API rather than checked out, so that this job is not a clone.
+        run: |
+          curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github.raw" "$SCRIPT_URL" -o count.py
+          python3 count.py
